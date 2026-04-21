@@ -1,0 +1,12 @@
+{
+  "seconds_per_image": 8,
+  "image_fade": 0.4,
+  "video_fade": 0.5,
+  "crf": 20,
+  "preset": "fast",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "image_zoom_max": 1.15,
+  "crossfade": 0.0
+}

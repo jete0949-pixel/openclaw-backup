@@ -1,0 +1,42 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Package metadata
+*.egg-info/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime state and logs
+.openclaw/workspace-state.json
+kola_multi_agent/data/*.log
+kola_multi_agent/data/*.sqlite
+kola_multi_agent/src/data/*.sqlite
+kola_multi_agent/content/logs/
+kola_multi_agent/content/images/
+kola_multi_agent/content/videos/
+kola_multi_agent/content/captions/
+
+# Optional local media/music artifacts
+kola_multi_agent/content/music/*.mp3
+
+# Generated browser/helper artifacts
+screenshot.png
+
+# Keep historical local backups out of git history
+kola_multi_agent/backups/

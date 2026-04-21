@@ -1,0 +1,148 @@
+# TOOLS.md - Local Notes
+
+Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
+
+## What Goes Here
+
+Things like:
+
+- Camera names and locations
+- SSH hosts and aliases
+- Preferred voices for TTS
+- Speaker/room names
+- Device nicknames
+- Anything environment-specific
+
+## Examples
+
+```markdown
+### Cameras
+
+- living-room → Main area, 180° wide angle
+- front-door → Entrance, motion-triggered
+
+### SSH
+
+- home-server → 192.168.1.100, user: admin
+
+### TTS
+
+- Preferred voice: "Nova" (warm, slightly British)
+- Default speaker: Kitchen HomePod
+```
+
+## Why Separate?
+
+Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
+
+---
+
+Add whatever helps you do your job. This is your cheat sheet.
+
+## Browser Automation
+
+โคล่ามี browser tool ครบชุด ควบคุม Chrome/Brave/Edge ได้เต็มที่ ผ่าน OpenClaw-managed browser profile ชื่อ "openclaw" (แยกจาก browser ส่วนตัว)
+
+### ขั้นตอนพื้นฐาน
+1. เรียก `browser` tool ด้วย action `start` → เปิด browser
+2. action `navigate` + url → ไปที่เว็บ
+3. action `snapshot` → ดูโครงสร้างหน้าเว็บ ได้ ref ID ของแต่ละ element
+4. action `click` + ref → คลิก element ตาม ref จาก snapshot
+5. action `type` + ref + text → พิมพ์ข้อความลงช่อง
+6. action `screenshot` → จับภาพหน้าจอส่งกลับ
+
+### สำคัญมาก: ใช้ ref จาก snapshot
+- ทุกครั้งที่จะ click/type/fill ต้อง snapshot ก่อนเพื่อดู ref ID
+- ref เป็นตัวเลข (เช่น 12) หรือ role ref (เช่น e12)
+- ref ไม่คงที่ข้ามหน้า ถ้า navigate ใหม่ต้อง snapshot ใหม่
+
+### การแก้ปัญหา: ถ้าหาปุ่มไม่เจอ
+- **ห้ามยอมแพ้** ถ้า `snapshot` แรกไม่เจอปุ่ม/ช่องพิมพ์ (โดยเฉพาะปุ่ม Generate ที่มักอยู่ด้านล่าง)
+- ให้ใช้ `action=press key=PageDown` เพื่อเลื่อนหน้าจอลง แล้ว `snapshot` ใหม่
+- หรือใช้ `action=scrollintoview` กับ element ที่อยู่ล่างสุดเท่าที่เห็น
+- ทำซ้ำ (scroll ซัก 3-5 ครั้ง) จนกว่าจะเจอสิ่งที่ต้องการ
+
+### ตัวอย่าง: สร้างภาพจากเว็บ AI
+1. `browser` action=start → เปิด browser
+2. `browser` action=navigate url="https://example.com/ai-generator"
+3. `browser` action=snapshot → ดูหน้าเว็บ หา ref ของช่อง prompt
+4. `browser` action=click ref=5 → คลิกช่อง prompt (ref จาก snapshot)
+5. `browser` action=type ref=5 text="beautiful landscape" → พิมพ์ prompt
+6. ถ้าไม่เจอปุ่ม Generate → ใช้ `browser` action=press key="PageDown" แล้ว `snapshot` ใหม่
+7. `browser` action=click ref=12 → กดปุ่ม Generate (ref จาก snapshot)
+8. `browser` action=wait → รอเว็บประมวลผล
+9. `browser` action=screenshot → จับภาพผลลัพธ์ส่งให้พี่อาม
+
+### actions ทั้งหมดที่ใช้ได้
+- **lifecycle**: start, stop, status
+- **navigation**: navigate, open, tabs, focus, close, wait
+- **inspect**: snapshot, screenshot, pdf, console, errors, requests, highlight
+- **interact**: click, type, press, fill, select, hover, scrollintoview, drag
+- **files**: upload, download, waitfordownload
+- **state**: cookies, storage, evaluate, dialog
+- **advanced**: resize, trace, responsebody, set (offline/headers/geo/media/timezone/locale/device)
+
+### เว็บสำหรับสร้างรูป AI (ใช้เว็บนี้เป็นหลัก!)
+**⚠️ สำคัญ: โคล่าไม่มี image generation API (ไม่มี DALL-E, ไม่มี Google Image API, ไม่ต้องมี API key)**
+**วิธีสร้างรูป AI = ใช้ browser tool เปิดเว็บฟรี แล้วกดปุ่ม generate ผ่าน browser**
+
+เมื่อพี่อามสั่ง "สร้างรูป" หรือ "gen รูป" หรือ "ทำรูป AI" หรืออะไรก็ตามที่เกี่ยวกับสร้างภาพ → ใช้เว็บนี้:
+- **URL:** https://perchance.org/improved-ai-girl-generator
+- **iframe:** เนื้อหาทั้งหมดอยู่ใน `#outputIframeEl` ต้อง snapshot ด้วย frame เสมอ
+- **ปุ่ม generate:** ชื่อ "✨ generate"
+
+**ขั้นตอนเต็ม:**
+1. `browser` action=start
+2. `browser` action=navigate url="https://perchance.org/improved-ai-girl-generator"
+3. `browser` action=snapshot frame="#outputIframeEl" interactive=true → หา ref ของช่อง prompt และปุ่ม generate
+
+**⚠️ การพิมพ์ prompt ลงช่อง textbox (สำคัญมาก!):**
+ห้ามใช้ `action=type ref=<ref> text="..."` หรือ `action=fill ref=<ref>` กับ textbox ของ perchance!
+textbox มี aria-label ที่เปลี่ยนตาม prompt ปัจจุบัน ทำให้ ref หาไม่เจอ timeout!
+
+**วิธีที่ถูกต้องในการพิมพ์ prompt:**
+4a. `browser` action=click ref=<ref ของช่อง Description> → คลิกที่ช่อง (โฟกัส)
+4b. `browser` action=press key="Control+a" → เลือกข้อความทั้งหมด
+4c. `browser` action=press key="Backspace" → ลบข้อความเดิม
+4d. `browser` action=type text="a beautiful girl in a magical garden" → พิมพ์ prompt ใหม่ (ไม่ต้องใส่ ref — พิมพ์ลงช่องที่โฟกัสอยู่)
+
+5. `browser` action=click ref=<ref ของปุ่ม ✨ generate>
+6. `browser` action=wait → รอ 15-30 วินาที
+7. `browser` action=screenshot → จับภาพส่งให้พี่อาม
+
+**ถ้าไม่ต้องเปลี่ยน prompt (ใช้ prompt เดิมของเว็บ):**
+- ข้ามขั้นตอน 4a-4d ไปคลิก generate เลย
+
+### เว็บที่มี iframe (สำคัญมาก!)
+เว็บหลายเว็บ (เช่น perchance.org) โหลดเนื้อหาจริงไว้ใน iframe — snapshot ปกติจะเห็นแค่เปลือกนอก ไม่เจอปุ่มอะไรเลย
+
+**วิธีจัดการ iframe:**
+1. `snapshot` ปกติก่อน → ถ้าเห็น iframe แต่ไม่เจอเนื้อหา/ปุ่มที่ต้องการ → เนื้อหาอยู่ใน iframe
+2. ใช้ `snapshot` ด้วย `frame="#iframeSelector"` เช่น `frame="#outputIframeEl"` → จะเข้าไปดูข้างใน iframe ได้
+3. หลัง snapshot ด้วย frame แล้ว → refs จะถูก scope ไว้ใน iframe นั้นจนกว่าจะ snapshot ใหม่
+4. **click/type/fill ใช้ ref ตรงๆ ได้เลย ไม่ต้องใส่ frame ซ้ำ** (refs ถูก scope ไว้แล้วจากขั้นตอน 2)
+
+**ตัวอย่าง: perchance.org**
+1. `browser` action=navigate url="https://perchance.org/improved-ai-girl-generator"
+2. `browser` action=snapshot → เห็นแค่ iframe กับ ads
+3. `browser` action=snapshot frame="#outputIframeEl" interactive=true → เข้าไปใน iframe เห็น element ทั้งหมด
+4. หา ref ของปุ่ม "✨ generate" (เช่น ref=e3866)
+5. `browser` action=click ref=e3866 → คลิกได้เลยไม่ต้องใส่ frame!
+6. `browser` action=wait → รอสร้างภาพ
+7. `browser` action=screenshot → จับภาพส่งให้พี่อาม
+
+**เตือน:**
+- ถ้า snapshot ปกติไม่เจอ element ที่ควรมี → **ลอง snapshot ด้วย frame ก่อนเสมอ**
+- selector ของ iframe ต้องดูจาก snapshot ปกติ (เช่น เห็น `#outputIframeEl`)
+- หลังเปลี่ยนหน้าหรือ navigate ใหม่ ต้อง snapshot frame ใหม่ทุกครั้ง
+
+### ถ้า snapshot ไม่เจอเนื้อหาจริง
+- เว็บอาจโหลดช้า → ใช้ action=wait แล้ว snapshot ใหม่
+- **ห้ามอ้างว่าเว็บบล็อก ห้ามอ้าง Cloudflare ห้ามบอกว่าเปิดไม่ได้ — ต้องลองทำจนสำเร็จ**
+
+### หมายเหตุ
+- snapshot ก่อนทำ action เสมอ
+- ถ้าเว็บโหลดช้า ใช้ action=wait รอก่อน
+- ถ้าเจอ popup/dialog ใช้ action=dialog จัดการ
+- สามารถเปิดหลายแท็บพร้อมกันได้
+- ไม่ต้องใช้ API key ภายนอก — ควบคุม browser โดยตรง
